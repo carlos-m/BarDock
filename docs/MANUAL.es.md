@@ -24,7 +24,10 @@ discreta.
 - **Pasar el ratón**: los iconos se amplían en onda. El icono bajo el cursor **no se mueve** y sus
   vecinos se abren a ambos lados; la línea verde crece con él.
 - **Clic izquierdo**: abre la app o trae al frente su ventana (con un pequeño rebote).
-- **Clic derecho**: Abrir, Mostrar en el Explorador y Quitar de la barra.
+- **Clic derecho**: Abrir, **Cerrar ventana** (o la lista de sus ventanas para elegir una, o
+  cerrarlas todas), Mostrar en el Explorador, Propiedades y Quitar de la barra. En las apps
+  empaquetadas aparece *Configuración de la app* en lugar de *Propiedades*. Las apps que solo están
+  en la barra por estar abiertas se pueden **anclar** desde ese mismo menú.
 - **Pasar el ratón por una app abierta**: aparece la lista de **sus ventanas** con el título de
   cada una. Al hacer clic en una entrada se trae **solo esa ventana** al frente.
 - **Arrastrar un `.exe`, `.lnk` o `.url`** sobre la barra: se añade.

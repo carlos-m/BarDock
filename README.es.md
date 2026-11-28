@@ -98,6 +98,7 @@ dotnet run --project BarDock.csproj
 | Clic en el chevron de la bandeja | Abre el **panel nativo de iconos ocultos** de Windows |
 | Clic en la campana | Centro de notificaciones de Windows |
 | Clic en batería / red / volumen | Panel correspondiente (volumen: clic silencia, rueda ajusta) |
+| Clic derecho en un icono | Abrir, cerrar sus ventanas, mostrar en el Explorador, propiedades y quitar de la barra |
 | Clic derecho en la barra | Añadir app, relojes y fecha, tamaños, posición, alineación, transparencia, idioma, sustituir la barra de Windows, inicio con Windows, recargar, editar JSON, salir |
 | Arrastrar un `.exe` / `.lnk` / `.url` | Lo añade a la barra |
 

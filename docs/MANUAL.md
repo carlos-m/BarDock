@@ -22,7 +22,10 @@ system tray, clocks and the machine's status into a single discreet strip.
 - **Hover**: icons magnify in a wave. The icon under the cursor **does not move** and its neighbors
   open on both sides; the green line grows with it.
 - **Left click**: opens the app or brings its window to the front (with a small bounce).
-- **Right click**: Open, Show in Explorer and Remove from the bar.
+- **Right click**: Open, **Close window** (or a list of its windows to pick one, or close them all),
+  Show in Explorer, Properties and Remove from the bar. Packaged apps show *App settings* instead
+  of *Properties*. Apps that are only on the bar because they are open can be **pinned** from this
+  same menu.
 - **Hover an open app**: a list of **its windows** appears with each title. Clicking an entry
   brings **only that window** to the front.
 - **Drag an `.exe`, `.lnk` or `.url`** onto the bar: it is added.

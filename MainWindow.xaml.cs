@@ -1794,18 +1794,117 @@ public partial class MainWindow : Window
     private void ShowItemMenu(ItemView view)
     {
         var menu = new ContextMenu();
-        menu.Items.Add(Entry(Loc.S("Abrir", "Open"), () => Launch(view)));
-        menu.Items.Add(Entry(Loc.S("Mostrar en el Explorador", "Show in Explorer"), () => ShellHelper.RevealInExplorer(view.Path)));
+        var running = FindRunning(view);
 
-        if (!view.RunningOnly)
+        menu.Items.Add(Entry(Loc.S("Abrir", "Open"), () => Launch(view)));
+
+        if (running is { Windows.Count: > 0 })
         {
             menu.Items.Add(new Separator());
+
+            if (running.Windows.Count == 1)
+            {
+                var handle = running.Windows[0].Handle;
+                menu.Items.Add(Entry(Loc.S("Cerrar ventana", "Close window"), () => CloseWindow(handle)));
+            }
+            else
+            {
+                var close = new MenuItem { Header = Loc.S("Cerrar", "Close") };
+
+                foreach (var window in running.Windows)
+                {
+                    var handle = window.Handle;
+                    close.Items.Add(Entry(Shorten(window.Title), () => CloseWindow(handle)));
+                }
+
+                close.Items.Add(new Separator());
+                close.Items.Add(Entry(
+                    Loc.S($"Todas las ventanas ({running.Windows.Count})", $"All windows ({running.Windows.Count})"),
+                    () =>
+                    {
+                        foreach (var window in running.Windows)
+                        {
+                            CloseWindow(window.Handle);
+                        }
+                    }));
+
+                menu.Items.Add(close);
+            }
+        }
+
+        menu.Items.Add(new Separator());
+        menu.Items.Add(Entry(Loc.S("Mostrar en el Explorador", "Show in Explorer"), () =>
+            ShellHelper.RevealInExplorer(view.Path)));
+
+        if (string.IsNullOrWhiteSpace(view.Aumid))
+        {
+            menu.Items.Add(Entry(Loc.S("Propiedades", "Properties"), () => ShowProperties(view)));
+        }
+        else
+        {
+            // Windows muestra las propiedades de una app empaquetada en Configuracion > Aplicaciones.
+            menu.Items.Add(Entry(
+                Loc.S("Configuracion de la app", "App settings"),
+                () => OpenUri("ms-settings:appsfeatures")));
+        }
+
+        menu.Items.Add(new Separator());
+
+        if (view.RunningOnly)
+        {
+            menu.Items.Add(Entry(Loc.S("Anclar a la barra", "Pin to the bar"), () => PinItem(view)));
+        }
+        else
+        {
             menu.Items.Add(Entry(Loc.S("Quitar de la barra", "Remove from bar"), () => RemoveItem(view)));
         }
 
         menu.PlacementTarget = view.Container;
         menu.Placement = PlacementMode.MousePoint;
         menu.IsOpen = true;
+    }
+
+    /// <summary>Cierra la ventana como lo haria el aspa de su barra de titulo.</summary>
+    private static void CloseWindow(IntPtr handle)
+    {
+        if (handle != IntPtr.Zero)
+        {
+            Native.PostMessage(handle, Native.WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+        }
+    }
+
+    private void ShowProperties(ItemView view)
+    {
+        if (ShellHelper.ShowProperties(view.Path, _handle))
+        {
+            return;
+        }
+
+        // Sin hoja de propiedades (algunas apps empaquetadas): al menos, la carpeta.
+        ShellHelper.RevealInExplorer(view.Path);
+    }
+
+    private static string Shorten(string text)
+    {
+        var trimmed = text.Trim();
+        return trimmed.Length <= 42 ? trimmed : trimmed[..41] + "...";
+    }
+
+    /// <summary>Ancla una app que solo estaba en la barra por estar abierta.</summary>
+    private void PinItem(ItemView view)
+    {
+        var path = string.IsNullOrWhiteSpace(view.Aumid)
+            ? view.Path
+            : $"shell:AppsFolder\\{view.Aumid}";
+
+        if (_settings.Items.Any(item => string.Equals(item.Path, path, StringComparison.OrdinalIgnoreCase)))
+        {
+            return;
+        }
+
+        _settings.Items.Add(new BarItemSettings { Path = path, Name = view.Name });
+        SettingsStore.Save(_settings);
+        BuildItems();
     }
 
     private static MenuItem Entry(string header, Action? action)

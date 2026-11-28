@@ -69,6 +69,8 @@ internal static class Native
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     public static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
 
+    public const uint WM_CLOSE = 0x0010;
+
     [DllImport("user32.dll", SetLastError = true)]
     public static extern uint SendInput(uint nInputs, INPUT[] pInputs, int cbSize);
 
@@ -207,6 +209,34 @@ internal static class Native
         uint[] piconid,
         uint nIcons,
         uint flags);
+
+    // ---------- Propiedades del objeto (hoja del shell) ----------
+
+    public const uint SEE_MASK_INVOKEIDLIST = 0x0000000C;
+    public const uint SEE_MASK_FLAG_NO_UI = 0x00000400;
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    public struct SHELLEXECUTEINFO
+    {
+        public int cbSize;
+        public uint fMask;
+        public IntPtr hwnd;
+        public string? lpVerb;
+        public string? lpFile;
+        public string? lpParameters;
+        public string? lpDirectory;
+        public int nShow;
+        public IntPtr hInstApp;
+        public IntPtr lpIDList;
+        public string? lpClass;
+        public IntPtr hkeyClass;
+        public uint dwHotKey;
+        public IntPtr hIcon;
+        public IntPtr hProcess;
+    }
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    public static extern bool ShellExecuteEx(ref SHELLEXECUTEINFO lpExecInfo);
 
     [StructLayout(LayoutKind.Sequential)]
     public struct SIZE

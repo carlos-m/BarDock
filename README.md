@@ -95,6 +95,7 @@ dotnet run --project BarDock.csproj
 | Click the tray chevron | Opens the **Windows overflow panel** |
 | Click the bell | Windows notification center |
 | Click battery / network / volume | The matching panel (volume: click mutes, wheel adjusts) |
+| Right click an icon | Open, close its windows, show in Explorer, properties and remove from the bar |
 | Right click the bar | Add app, clocks and date, sizes, position, alignment, transparency, language, replace the Windows taskbar, start with Windows, reload, edit JSON, quit |
 | Drag an `.exe` / `.lnk` / `.url` | Adds it to the bar |
 

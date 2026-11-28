@@ -254,6 +254,35 @@ public static class ShellHelper
         Native.SendInput(1, new[] { input }, Marshal.SizeOf<Native.INPUT>());
     }
 
+    /// <summary>
+    /// Abre la hoja de propiedades del archivo o acceso directo con el verbo del shell.
+    /// Las apps empaquetadas no exponen ese verbo; el llamador ofrece su pagina de ajustes.
+    /// </summary>
+    public static bool ShowProperties(string path, IntPtr owner = default) =>
+        TryPropertiesVerb(path, owner);
+
+    private static bool TryPropertiesVerb(string path, IntPtr owner)
+    {
+        try
+        {
+            var info = new Native.SHELLEXECUTEINFO
+            {
+                cbSize = Marshal.SizeOf<Native.SHELLEXECUTEINFO>(),
+                fMask = Native.SEE_MASK_INVOKEIDLIST | Native.SEE_MASK_FLAG_NO_UI,
+                hwnd = owner,
+                lpVerb = "properties",
+                lpFile = ResolveTarget(path),
+                nShow = 5,
+            };
+
+            return Native.ShellExecuteEx(ref info);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     public static void RevealInExplorer(string path)
     {
         if (GetAumid(path) is { } aumid)
